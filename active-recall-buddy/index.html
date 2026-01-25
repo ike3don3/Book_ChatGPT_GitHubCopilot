@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Active Recall Buddy</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://www.gstatic.com/charts/loader.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <h1>Active Recall Buddy</h1>
+        <p class="subtitle">講義中に5分前の内容を思い出す“攻め”の学習支援ツール</p>
+      </div>
+      <div class="status-panel">
+        <div class="status-item">
+          <span class="label">認識状態</span>
+          <span id="recognitionStatus" class="value">未開始</span>
+        </div>
+        <div class="status-item">
+          <span class="label">進行中リマインド</span>
+          <span id="pendingCount" class="value">0</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="canvas-section">
+        <div class="canvas-wrapper">
+          <canvas id="keywordCanvas" width="960" height="520" aria-label="キーワード演出"></canvas>
+          <div id="canvasOverlay" class="canvas-overlay" role="status" aria-live="polite">
+            <div id="overlayKeyword" class="overlay-keyword">待機中</div>
+            <div id="overlayPrompt" class="overlay-prompt">音声認識を開始してください</div>
+          </div>
+        </div>
+        <div class="control-row">
+          <button id="startBtn" class="primary">音声認識を開始</button>
+          <button id="stopBtn" class="secondary" disabled>停止</button>
+          <button id="clearBtn" class="ghost">履歴クリア</button>
+          <label class="interval-control">
+            リマインド間隔
+            <input id="reminderSeconds" type="number" min="15" step="15" value="300" />
+            <span class="unit">秒</span>
+          </label>
+        </div>
+        <p class="hint">
+          ※ Chrome など Web Speech API に対応したブラウザでお試しください。テスト用に 60 秒などへ短縮可能です。
+        </p>
+
+        <section class="prompt-panel" aria-live="polite">
+          <h2>いまの問いかけ</h2>
+          <div id="promptCard" class="prompt-card idle">
+            <div id="promptKeyword" class="prompt-keyword">準備中</div>
+            <div id="promptText" class="prompt-text">5分後に「説明してください」と促します</div>
+            <div class="prompt-actions">
+              <button id="successBtn" class="success" disabled>できた</button>
+              <button id="failBtn" class="danger" disabled>できない</button>
+            </div>
+            <div id="promptMeta" class="prompt-meta">最初のキーワードを検知するとここに表示されます。</div>
+          </div>
+        </section>
+      </section>
+
+      <aside class="sidebar">
+        <section class="sidebar-card">
+          <h2>本日の重要単語</h2>
+          <ul id="keywordList" class="keyword-list"></ul>
+        </section>
+        <section class="sidebar-card">
+          <h2>最新の認識ログ</h2>
+          <div id="transcriptLog" class="transcript-log"></div>
+        </section>
+      </aside>
+    </main>
+
+    <section class="chart-section">
+      <div class="chart-card">
+        <div class="chart-header">
+          <h2>思い出せた率（リアルタイム）</h2>
+          <p id="chartSummary" class="chart-summary">記録が蓄積されるとグラフが描画されます。</p>
+        </div>
+        <div id="recallChart" class="chart" role="img" aria-label="思い出せた率の折れ線グラフ"></div>
+      </div>
+    </section>
+  </body>
+</html>
