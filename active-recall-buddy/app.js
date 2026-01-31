@@ -1,6 +1,8 @@
+// localStorage に保存するキーとトリガー検知用の正規表現
 const STORAGE_KEY = "arb-keyword-events";
 const TRIGGER_REGEX = /(とは|って何|の定義|を説明|について|とは何|定義は)/;
 
+// DOM 参照をまとめておく
 const elements = {
   recognitionStatus: document.getElementById("recognitionStatus"),
   pendingCount: document.getElementById("pendingCount"),
@@ -24,6 +26,7 @@ const elements = {
   chartRoot: document.getElementById("recallChart"),
 };
 
+// アプリ全体の状態管理
 const state = {
   recognition: null,
   recognizing: false,
@@ -37,8 +40,10 @@ const state = {
   resizeObserver: null,
 };
 
+// ログ表示用の現在時刻
 const nowIso = () => new Date().toISOString();
 
+// 保存済みイベントを読み出す
 function loadEvents() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -51,10 +56,12 @@ function loadEvents() {
   }
 }
 
+// イベントを localStorage に保存
 function saveEvents() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state.events));
 }
 
+// HH:mm:ss 形式に整形
 function formatTime(ts) {
   const date = new Date(ts);
   return `${date.getHours().toString().padStart(2, "0")}:${date
@@ -63,6 +70,7 @@ function formatTime(ts) {
     .padStart(2, "0")}:${date.getSeconds().toString().padStart(2, "0")}`;
 }
 
+// ミリ秒を相対時刻に変換
 function formatRelative(ms) {
   if (ms <= 0) return "いま";
   const sec = Math.round(ms / 1000);
@@ -72,12 +80,14 @@ function formatRelative(ms) {
   return rem === 0 ? `${min}分後` : `${min}分${rem}秒後`;
 }
 
+// ステータス表示を更新
 function updateStatus() {
   elements.recognitionStatus.textContent = state.recognizing ? "認識中" : "停止中";
   const pending = state.events.filter((evt) => evt.status === "pending" || evt.status === "asked").length;
   elements.pendingCount.textContent = String(pending);
 }
 
+// 直近の音声認識ログを追加
 function pushTranscriptLog(text) {
   const entry = document.createElement("div");
   entry.className = "log-entry";
@@ -92,6 +102,7 @@ function pushTranscriptLog(text) {
   }
 }
 
+// キーワード抽出の前処理
 function normalizeKeyword(raw) {
   if (!raw) return "";
   return raw
@@ -100,6 +111,7 @@ function normalizeKeyword(raw) {
     .trim();
 }
 
+// トリガー語に基づいてキーワードを抽出
 function extractKeywordFromTranscript(transcript) {
   const cleaned = normalizeKeyword(transcript);
   if (!cleaned) return null;
@@ -116,12 +128,14 @@ function extractKeywordFromTranscript(transcript) {
   return keyword.length > 1 ? keyword : null;
 }
 
+// リマインドを予約
 function scheduleReminder(event) {
   const delay = Math.max(event.remindAt - Date.now(), 0);
   const timerId = window.setTimeout(() => triggerReminder(event.id), delay);
   state.reminders.set(event.id, timerId);
 }
 
+// ページ再読込後にタイマーを復元
 function rescheduleAllReminders() {
   state.reminders.forEach((timerId) => window.clearTimeout(timerId));
   state.reminders.clear();
@@ -132,6 +146,7 @@ function rescheduleAllReminders() {
   });
 }
 
+// 音声合成で問いかけを読み上げる
 function announce(text) {
   if (!window.speechSynthesis) return;
   const utterance = new SpeechSynthesisUtterance(text);
@@ -141,12 +156,14 @@ function announce(text) {
   window.speechSynthesis.speak(utterance);
 }
 
+// キャンバス上のオーバーレイ表示を更新
 function setOverlay(keyword, prompt, reminding) {
   elements.overlayKeyword.textContent = keyword;
   elements.overlayPrompt.textContent = prompt;
   elements.overlay.classList.toggle("reminding", reminding);
 }
 
+// キーワードイベントの初期データを構築
 function buildKeywordEvent(keyword, transcript) {
   const remindSeconds = Math.max(Number(elements.reminderSeconds.value) || 300, 15);
   const createdAt = Date.now();
@@ -163,6 +180,7 @@ function buildKeywordEvent(keyword, transcript) {
   };
 }
 
+// 検知されたキーワードを登録
 function registerKeyword(keyword, transcript) {
   const event = buildKeywordEvent(keyword, transcript);
   state.events.push(event);
@@ -174,6 +192,7 @@ function registerKeyword(keyword, transcript) {
   setOverlay(keyword, `「${formatRelative(event.remindAt - Date.now())}」に問いかけます`, false);
 }
 
+// リマインド発火時の処理
 function triggerReminder(eventId) {
   const event = state.events.find((evt) => evt.id === eventId);
   if (!event || event.status !== "pending") return;
@@ -192,6 +211,7 @@ function triggerReminder(eventId) {
   setOverlay(event.keyword, "説明してください！", true);
 }
 
+// いまの問いかけカードを更新
 function updatePromptCard() {
   const event = state.events.find((evt) => evt.id === state.activePromptId && evt.status === "asked");
   if (!event) {
@@ -218,6 +238,7 @@ function updatePromptCard() {
   elements.failBtn.disabled = false;
 }
 
+// 成否ボタンが押された後の処理
 function completeActivePrompt(outcome) {
   const event = state.events.find((evt) => evt.id === state.activePromptId && evt.status === "asked");
   if (!event) return;
@@ -236,6 +257,7 @@ function completeActivePrompt(outcome) {
   setOverlay(event.keyword, summary, false);
 }
 
+// ステータス表示ラベル
 function getStatusLabel(event) {
   if (event.status === "pending") return "待機中";
   if (event.status === "asked") return "回答待ち";
@@ -244,6 +266,7 @@ function getStatusLabel(event) {
   return "完了";
 }
 
+// CSS 用のステータスクラス
 function getStatusClass(event) {
   if (event.status === "pending") return "pending";
   if (event.status === "asked") return "asked";
@@ -252,6 +275,7 @@ function getStatusClass(event) {
   return "done";
 }
 
+// サイドバーのキーワード一覧を描画
 function renderKeywordList() {
   elements.keywordList.innerHTML = "";
   const items = [...state.events].sort((a, b) => b.createdAt - a.createdAt);
@@ -284,6 +308,7 @@ function renderKeywordList() {
   });
 }
 
+// OK/NG の記録を時間バケットで集計
 function bucketizeEvents() {
   const answered = state.events.filter((evt) => evt.status === "done" && evt.answeredAt);
   if (answered.length === 0) return [];
@@ -307,6 +332,7 @@ function bucketizeEvents() {
     });
 }
 
+// グラフ上部の要約文を更新
 function updateChartSummary(points) {
   const done = state.events.filter((evt) => evt.status === "done");
   if (done.length === 0) {
@@ -320,6 +346,7 @@ function updateChartSummary(points) {
   elements.chartSummary.textContent = `累計 ${done.length}件中 ${okCount}件成功（${ratio}%） / 直近バケット ${latestRatio}%`;
 }
 
+// Google Charts の描画処理
 function updateChart() {
   if (!state.chartReady || !state.chartData || !state.chart) return;
   const points = bucketizeEvents();
@@ -364,6 +391,7 @@ function updateChart() {
   state.chart.draw(state.chartData, options);
 }
 
+// Google Charts の初期化
 function initChart() {
   if (!window.google?.charts) return;
   google.charts.load("current", { packages: ["corechart"] });
@@ -379,6 +407,7 @@ function initChart() {
   });
 }
 
+// Web Speech API の音声認識を初期化
 function initSpeechRecognition() {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
@@ -432,11 +461,13 @@ function initSpeechRecognition() {
   state.recognition = recognition;
 }
 
+// 認識開始
 function startRecognition() {
   if (!state.recognition) return;
   state.recognition.start();
 }
 
+// 認識停止
 function stopRecognition() {
   if (!state.recognition) return;
   state.recognition.stop();
@@ -444,6 +475,7 @@ function stopRecognition() {
   updateStatus();
 }
 
+// 学習履歴をリセット
 function clearHistory() {
   state.reminders.forEach((timerId) => window.clearTimeout(timerId));
   state.reminders.clear();
@@ -458,9 +490,11 @@ function clearHistory() {
   setOverlay("待機中", "音声認識を開始してください", false);
 }
 
+// Canvas 描画関連
 const canvasCtx = elements.canvas.getContext("2d");
 const floatingWords = [];
 
+// キャンバス上に浮遊テキストを追加
 function addFloatingWord(text, keyword) {
   const baseSize = keyword ? 56 : 28;
   floatingWords.push({
@@ -476,6 +510,7 @@ function addFloatingWord(text, keyword) {
   });
 }
 
+// キャンバス背景の描画
 function drawBackground() {
   const { width, height } = elements.canvas;
   const gradient = canvasCtx.createLinearGradient(0, 0, width, height);
@@ -495,6 +530,7 @@ function drawBackground() {
   }
 }
 
+// 浮遊テキストの描画
 function drawFloatingWords() {
   canvasCtx.textAlign = "center";
   canvasCtx.textBaseline = "middle";
@@ -523,6 +559,7 @@ function drawFloatingWords() {
   });
 }
 
+// Matter.js のエンジンを起動
 function matterLoop() {
   if (!state.matter) return;
   const { Runner } = Matter;
@@ -532,6 +569,7 @@ function matterLoop() {
   }
 }
 
+// Matter.js の物理ボディを描画
 function drawMatterBodies() {
   if (!state.matter) return;
   const { bodies } = state.matter;
@@ -561,6 +599,7 @@ function drawMatterBodies() {
   canvasCtx.restore();
 }
 
+// Canvas アニメーションループ
 function animationLoop() {
   canvasCtx.clearRect(0, 0, elements.canvas.width, elements.canvas.height);
   drawBackground();
@@ -569,10 +608,12 @@ function animationLoop() {
   requestAnimationFrame(animationLoop);
 }
 
+// 認識ログを Canvas に反映
 function drawTranscript(transcript, keyword) {
   addFloatingWord(transcript, keyword);
 }
 
+// Matter.js の壁を生成
 function createWalls(width, height) {
   const { Bodies } = Matter;
   return [
@@ -582,6 +623,7 @@ function createWalls(width, height) {
   ];
 }
 
+// Matter.js を初期化
 function initMatter() {
   if (!window.Matter) return;
   const { Engine, World } = Matter;
@@ -603,6 +645,7 @@ function initMatter() {
   matterLoop();
 }
 
+// キャンバスサイズ変更に合わせて壁を再生成
 function rebuildWalls() {
   if (!state.matter) return;
   const { World } = state.matter;
@@ -611,6 +654,7 @@ function rebuildWalls() {
   World.add(state.matter.world, state.matter.walls);
 }
 
+// 物理ボディを削除
 function resetMatterWorld() {
   if (!state.matter) return;
   const { World } = state.matter;
@@ -618,6 +662,7 @@ function resetMatterWorld() {
   state.matter.bodies = [];
 }
 
+// キーワードを物理ボールとして追加
 function addMatterBody(event) {
   if (!state.matter) return;
   const { World } = state.matter;
@@ -635,6 +680,7 @@ function addMatterBody(event) {
   state.matter.bodies.push({ body, event });
 }
 
+// 問いかけ対象のボールを強調
 function emphasizeMatterBody(eventId) {
   if (!state.matter) return;
   const target = state.matter.bodies.find((entry) => entry.event.id === eventId);
@@ -643,6 +689,7 @@ function emphasizeMatterBody(eventId) {
   Matter.Body.setAngularVelocity(target.body, 0.12);
 }
 
+// 回答後のボール演出
 function resolveMatterBody(eventId, outcome) {
   if (!state.matter) return;
   const target = state.matter.bodies.find((entry) => entry.event.id === eventId);
@@ -652,6 +699,7 @@ function resolveMatterBody(eventId, outcome) {
   Matter.Body.setAngularVelocity(target.body, (Math.random() - 0.5) * 0.4);
 }
 
+// 保存済みイベントから物理ボールを再構築
 function rebuildMatterBodiesFromEvents() {
   resetMatterWorld();
   state.events.forEach((evt) => {
@@ -661,6 +709,7 @@ function rebuildMatterBodiesFromEvents() {
   });
 }
 
+// 表示サイズに合わせて Canvas を調整
 function resizeCanvasToDisplaySize() {
   const rect = elements.canvas.getBoundingClientRect();
   const displayWidth = Math.max(320, Math.round(rect.width));
@@ -673,12 +722,14 @@ function resizeCanvasToDisplaySize() {
   }
 }
 
+// リサイズ監視をセット
 function initResizeObserver() {
   resizeCanvasToDisplaySize();
   state.resizeObserver = new ResizeObserver(() => resizeCanvasToDisplaySize());
   state.resizeObserver.observe(elements.canvas);
 }
 
+// 初期化シーケンス
 function bootstrap() {
   state.events = loadEvents();
   initMatter();
@@ -693,6 +744,7 @@ function bootstrap() {
   initResizeObserver();
 }
 
+// UI イベントのバインド
 elements.startBtn.addEventListener("click", startRecognition);
 elements.stopBtn.addEventListener("click", stopRecognition);
 elements.clearBtn.addEventListener("click", clearHistory);

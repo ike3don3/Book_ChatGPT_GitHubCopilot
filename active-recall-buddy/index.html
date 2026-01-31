@@ -85,5 +85,86 @@
         <div id="recallChart" class="chart" role="img" aria-label="思い出せた率の折れ線グラフ"></div>
       </div>
     </section>
+
+    <section class="references">
+      <div class="references-card">
+        <h2>参考文献</h2>
+        <ol>
+          <li>
+            <h3>Web API およびブラウザ標準技術</h3>
+            <ul>
+              <li>
+                Web Speech API (SpeechRecognition)<br />
+                Mozilla. 「SpeechRecognition - Web APIs | MDN」
+                <a href="https://developer.mozilla.org/ja/docs/Web/API/SpeechRecognition" target="_blank" rel="noreferrer">
+                  https://developer.mozilla.org/ja/docs/Web/API/SpeechRecognition
+                </a>
+                <span class="note">本アプリの基幹機能であるリアルタイム音声認識と、正規表現（TRIGGER_REGEX）を用いたキーワード抽出ロジックの実装に使用。</span>
+              </li>
+              <li>
+                Web Speech API (SpeechSynthesis)<br />
+                Mozilla. 「SpeechSynthesis - Web APIs | MDN」
+                <a href="https://developer.mozilla.org/ja/docs/Web/API/SpeechSynthesis" target="_blank" rel="noreferrer">
+                  https://developer.mozilla.org/ja/docs/Web/API/SpeechSynthesis
+                </a>
+                <span class="note">問いかけ時の音声読み上げ機能（announce 関数）の実装に使用。</span>
+              </li>
+              <li>
+                Canvas API<br />
+                Mozilla. 「Canvas API - Web APIs | MDN」
+                <a href="https://developer.mozilla.org/ja/docs/Web/API/Canvas_API" target="_blank" rel="noreferrer">
+                  https://developer.mozilla.org/ja/docs/Web/API/Canvas_API
+                </a>
+                <span class="note">浮遊するテキストエフェクトや物理オブジェクトの描画など、視覚的フィードバックの構築に使用。</span>
+              </li>
+              <li>
+                LocalStorage API<br />
+                Mozilla. 「Window.localStorage - Web APIs | MDN」
+                <a href="https://developer.mozilla.org/ja/docs/Web/API/Window/localStorage" target="_blank" rel="noreferrer">
+                  https://developer.mozilla.org/ja/docs/Web/API/Window/localStorage
+                </a>
+                <span class="note">学習イベント（STORAGE_KEY = "arb-keyword-events"）の永続化と、ページリロード時の状態復元に使用。</span>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <h3>外部ライブラリ</h3>
+            <ul>
+              <li>
+                Matter.js (2D Physics Engine)<br />
+                Matter-js. 「Matter.js - a 2D rigid body physics engine for the web」
+                <a href="https://brm.io/matter-js/" target="_blank" rel="noreferrer">
+                  https://brm.io/matter-js/
+                </a>
+                <span class="note">検知したキーワードを円形の物理オブジェクトとして表現し、落下・跳ね上がり・消失といった動的な演出（initMatter, addMatterBody 等）に使用。</span>
+              </li>
+              <li>
+                Google Charts<br />
+                Google. 「Charts | Google for Developers」
+                <a href="https://developers.google.com/chart" target="_blank" rel="noreferrer">
+                  https://developers.google.com/chart
+                </a>
+                <span class="note">自己評価データ（OK/NG）を時系列で集計し、Recall（想起）成功率を可視化する折れ線グラフ（LineChart）の実装に使用。</span>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <h3>学習理論・メソッド</h3>
+            <ul>
+              <li>
+                Active Recall (想起学習)<br />
+                Dunlosky, J., et al. (2013). 「Improving Students’ Learning With Effective Learning Techniques」. Psychological Science in the Public Interest.
+                <span class="note">本アプリの設計思想である「受動的な聴講を能動的な理解へ変換する」ための、時間差での問いかけ機能の根拠として参照。</span>
+              </li>
+              <li>
+                コーネル式ノート術 (Cornell Note-Taking System)<br />
+                Pauk, W. (1962). 「How to Study in College」。
+                <span class="note">「キーワード（キュー）を抽出し、それに対して説明（想起）を行う」という本アプリのUI/UXフローの設計思想として応用。</span>
+              </li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+    </section>
   </body>
 </html>
