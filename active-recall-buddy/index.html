@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Active Recall Buddy</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://www.gstatic.com/charts/loader.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <h1>Active Recall Buddy</h1>
+        <p class="subtitle">講義中に5分前の内容を思い出す“攻め”の学習支援ツール</p>
+      </div>
+      <div class="status-panel">
+        <div class="status-item">
+          <span class="label">認識状態</span>
+          <span id="recognitionStatus" class="value">未開始</span>
+        </div>
+        <div class="status-item">
+          <span class="label">進行中リマインド</span>
+          <span id="pendingCount" class="value">0</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="canvas-section">
+        <div class="canvas-wrapper">
+          <canvas id="keywordCanvas" width="960" height="520" aria-label="キーワード演出"></canvas>
+          <div id="canvasOverlay" class="canvas-overlay" role="status" aria-live="polite">
+            <div id="overlayKeyword" class="overlay-keyword">待機中</div>
+            <div id="overlayPrompt" class="overlay-prompt">音声認識を開始してください</div>
+          </div>
+        </div>
+        <div class="control-row">
+          <button id="startBtn" class="primary">音声認識を開始</button>
+          <button id="stopBtn" class="secondary" disabled>停止</button>
+          <button id="clearBtn" class="ghost">履歴クリア</button>
+          <label class="interval-control">
+            リマインド間隔
+            <input id="reminderSeconds" type="number" min="15" step="15" value="300" />
+            <span class="unit">秒</span>
+          </label>
+        </div>
+        <p class="hint">
+          ※ Chrome など Web Speech API に対応したブラウザでお試しください。テスト用に 60 秒などへ短縮可能です。
+        </p>
+
+        <section class="prompt-panel" aria-live="polite">
+          <h2>いまの問いかけ</h2>
+          <div id="promptCard" class="prompt-card idle">
+            <div id="promptKeyword" class="prompt-keyword">準備中</div>
+            <div id="promptText" class="prompt-text">5分後に「説明してください」と促します</div>
+            <div class="prompt-actions">
+              <button id="successBtn" class="success" disabled>できた</button>
+              <button id="failBtn" class="danger" disabled>できない</button>
+            </div>
+            <div id="promptMeta" class="prompt-meta">最初のキーワードを検知するとここに表示されます。</div>
+          </div>
+        </section>
+      </section>
+
+      <aside class="sidebar">
+        <section class="sidebar-card">
+          <h2>本日の重要単語</h2>
+          <ul id="keywordList" class="keyword-list"></ul>
+        </section>
+        <section class="sidebar-card">
+          <h2>最新の認識ログ</h2>
+          <div id="transcriptLog" class="transcript-log"></div>
+        </section>
+      </aside>
+    </main>
+
+    <section class="chart-section">
+      <div class="chart-card">
+        <div class="chart-header">
+          <h2>思い出せた率（リアルタイム）</h2>
+          <p id="chartSummary" class="chart-summary">記録が蓄積されるとグラフが描画されます。</p>
+        </div>
+        <div id="recallChart" class="chart" role="img" aria-label="思い出せた率の折れ線グラフ"></div>
+      </div>
+    </section>
+
+    <section class="references">
+      <div class="references-card">
+        <h2>参考文献</h2>
+        <ol>
+          <li>
+            <h3>Web API およびブラウザ標準技術</h3>
+            <ul>
+              <li>
+                Web Speech API (SpeechRecognition)<br />
+                Mozilla. 「SpeechRecognition - Web APIs | MDN」
+                <a href="https://developer.mozilla.org/ja/docs/Web/API/SpeechRecognition" target="_blank" rel="noreferrer">
+                  https://developer.mozilla.org/ja/docs/Web/API/SpeechRecognition
+                </a>
+                <span class="note">本アプリの基幹機能であるリアルタイム音声認識と、正規表現（TRIGGER_REGEX）を用いたキーワード抽出ロジックの実装に使用。</span>
+              </li>
+              <li>
+                Web Speech API (SpeechSynthesis)<br />
+                Mozilla. 「SpeechSynthesis - Web APIs | MDN」
+                <a href="https://developer.mozilla.org/ja/docs/Web/API/SpeechSynthesis" target="_blank" rel="noreferrer">
+                  https://developer.mozilla.org/ja/docs/Web/API/SpeechSynthesis
+                </a>
+                <span class="note">問いかけ時の音声読み上げ機能（announce 関数）の実装に使用。</span>
+              </li>
+              <li>
+                Canvas API<br />
+                Mozilla. 「Canvas API - Web APIs | MDN」
+                <a href="https://developer.mozilla.org/ja/docs/Web/API/Canvas_API" target="_blank" rel="noreferrer">
+                  https://developer.mozilla.org/ja/docs/Web/API/Canvas_API
+                </a>
+                <span class="note">浮遊するテキストエフェクトや物理オブジェクトの描画など、視覚的フィードバックの構築に使用。</span>
+              </li>
+              <li>
+                LocalStorage API<br />
+                Mozilla. 「Window.localStorage - Web APIs | MDN」
+                <a href="https://developer.mozilla.org/ja/docs/Web/API/Window/localStorage" target="_blank" rel="noreferrer">
+                  https://developer.mozilla.org/ja/docs/Web/API/Window/localStorage
+                </a>
+                <span class="note">学習イベント（STORAGE_KEY = "arb-keyword-events"）の永続化と、ページリロード時の状態復元に使用。</span>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <h3>外部ライブラリ</h3>
+            <ul>
+              <li>
+                Matter.js (2D Physics Engine)<br />
+                Matter-js. 「Matter.js - a 2D rigid body physics engine for the web」
+                <a href="https://brm.io/matter-js/" target="_blank" rel="noreferrer">
+                  https://brm.io/matter-js/
+                </a>
+                <span class="note">検知したキーワードを円形の物理オブジェクトとして表現し、落下・跳ね上がり・消失といった動的な演出（initMatter, addMatterBody 等）に使用。</span>
+              </li>
+              <li>
+                Google Charts<br />
+                Google. 「Charts | Google for Developers」
+                <a href="https://developers.google.com/chart" target="_blank" rel="noreferrer">
+                  https://developers.google.com/chart
+                </a>
+                <span class="note">自己評価データ（OK/NG）を時系列で集計し、Recall（想起）成功率を可視化する折れ線グラフ（LineChart）の実装に使用。</span>
+              </li>
+            </ul>
+          </li>
+          <li>
+            <h3>学習理論・メソッド</h3>
+            <ul>
+              <li>
+                Active Recall (想起学習)<br />
+                Dunlosky, J., et al. (2013). 「Improving Students’ Learning With Effective Learning Techniques」. Psychological Science in the Public Interest.
+                <span class="note">本アプリの設計思想である「受動的な聴講を能動的な理解へ変換する」ための、時間差での問いかけ機能の根拠として参照。</span>
+              </li>
+              <li>
+                コーネル式ノート術 (Cornell Note-Taking System)<br />
+                Pauk, W. (1962). 「How to Study in College」。
+                <span class="note">「キーワード（キュー）を抽出し、それに対して説明（想起）を行う」という本アプリのUI/UXフローの設計思想として応用。</span>
+              </li>
+            </ul>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </body>
+</html>
