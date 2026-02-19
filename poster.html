@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ポスター - 親が疲れない子育ては、設計できるか</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Noto+Serif+JP:wght@400;700&family=Bebas+Neue&family=Orbitron:wght@400;700&display=swap');
+
+  :root {
+    --navy:       #0d1b2a;
+    --navy-mid:   #1a2d42;
+    --navy-light: #243b55;
+    --cyan:       #4ecdc4;
+    --cyan-light: #7eddd7;
+    --cyan-dark:  #2da89f;
+    --white:      #f0f4f8;
+    --white-dim:  rgba(240,244,248,0.75);
+    --accent:     #63b3ed;
+    --accent2:    #f6c90e;
+    --border:     rgba(78,205,196,0.25);
+    --card-bg:    rgba(26,45,66,0.85);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    background: #000;
+    font-family: 'Noto Sans JP', sans-serif;
+  }
+
+  /* A0 縦: 841 × 1189mm */
+  .poster {
+    width: 841mm;
+    min-height: 1189mm;
+    background: var(--navy);
+    position: relative;
+    overflow: hidden;
+    margin: 0 auto;
+    padding: 10mm 13mm 10mm;
+    color: var(--white);
+  }
+
+  /* ── 背景装飾 ── */
+  .poster::before {
+    content: '';
+    position: absolute;
+    top: -180px; left: -180px;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(78,205,196,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .poster::after {
+    content: '';
+    position: absolute;
+    bottom: 80px; right: -120px;
+    width: 420px; height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(99,179,237,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* ══════════ HEADER ══════════ */
+  .header {
+    text-align: center;
+    margin-bottom: 4mm;
+    position: relative;
+  }
+
+  .header-label {
+    font-size: 8.5pt;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-transform: uppercase;
+    font-weight: 500;
+    margin-bottom: 2mm;
+    opacity: 0.9;
+  }
+
+  .main-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 32pt;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--white);
+    margin-bottom: 2mm;
+    letter-spacing: 1.5px;
+  }
+  .main-title em { color: var(--cyan); font-style: normal; }
+
+  .sub-title {
+    font-size: 12pt;
+    font-weight: 300;
+    color: var(--white-dim);
+    letter-spacing: 2.5px;
+    margin-bottom: 3mm;
+  }
+
+  .author-block {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 2mm 7mm;
+    border-radius: 2px;
+    font-size: 10pt;
+    color: var(--white-dim);
+  }
+  .author-block span { color: var(--cyan-light); font-weight: 500; }
+
+  .header-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--cyan), transparent);
+    margin-top: 4mm;
+    opacity: 0.5;
+  }
+
+  /* ══════════ TOP STATS ══════════ */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3mm;
+    margin: 4mm 0;
+  }
+
+  .stat-box {
+    background: rgba(78,205,196,0.07);
+    border: 1px solid rgba(78,205,196,0.22);
+    padding: 4mm 3mm;
+    text-align: center;
+    border-radius: 2px;
+  }
+
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 38pt;
+    color: var(--cyan);
+    line-height: 1;
+    display: block;
+    letter-spacing: 1px;
+  }
+  .stat-value.gold  { color: var(--accent2); }
+  .stat-value.blue  { color: var(--accent); }
+  .stat-value.red   { color: #f87171; }
+
+  .stat-label {
+    font-size: 8.5pt;
+    color: var(--white-dim);
+    margin-top: 1.5mm;
+    line-height: 1.55;
+  }
+  .stat-ref {
+    font-size: 7pt;
+    color: rgba(240,244,248,0.4);
+    margin-top: 0.8mm;
+  }
+
+  /* ══════════ MAIN GRID ══════════ */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm;
+    margin-top: 3mm;
+  }
+
+  .full-width  { grid-column: 1 / -1; }
+  .col-left    { grid-column: 1; }
+  .col-right   { grid-column: 2; }
+
+  /* ══════════ SECTION CARDS ══════════ */
+  .section-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--cyan);
+    padding: 4.5mm 5.5mm;
+    border-radius: 2px;
+    position: relative;
+  }
+  .section-card.accent-gold { border-top-color: var(--accent2); }
+  .section-card.accent-blue { border-top-color: var(--accent); }
+
+  .section-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 8.5pt;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    margin-bottom: 1.5mm;
+    opacity: 0.85;
+  }
+  .section-num.gold { color: var(--accent2); }
+  .section-num.blue { color: var(--accent); }
+
+  .section-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14.5pt;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 3mm;
+    line-height: 1.4;
+    border-bottom: 1px solid rgba(255,255,255,0.09);
+    padding-bottom: 2mm;
+  }
+
+  .section-body {
+    font-size: 9.5pt;
+    line-height: 1.8;
+    color: var(--white-dim);
+  }
+  .section-body p       { margin-bottom: 2mm; }
+  .section-body strong  { color: var(--white); font-weight: 500; }
+  .section-body em      { color: var(--cyan-light); font-style: normal; }
+
+  /* ══════════ CHARTS ══════════ */
+  .chart-container {
+    margin: 3mm 0;
+    background: rgba(13,27,42,0.65);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 2px;
+    padding: 3mm 3.5mm;
+  }
+  .chart-title {
+    font-size: 8pt;
+    color: var(--cyan-light);
+    margin-bottom: 2mm;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+  }
+
+  /* ══════════ FLOW DIAGRAM ══════════ */
+  .flow-chain {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2mm;
+    flex-wrap: wrap;
+    margin: 3mm 0;
+  }
+  .flow-node {
+    background: rgba(78,205,196,0.1);
+    border: 1px solid rgba(78,205,196,0.4);
+    padding: 2.5mm 4.5mm;
+    font-size: 9pt;
+    font-weight: 500;
+    color: var(--cyan-light);
+    border-radius: 2px;
+    text-align: center;
+    min-width: 52mm;
+  }
+  .flow-arrow {
+    font-size: 13pt;
+    color: var(--cyan);
+    opacity: 0.65;
+  }
+
+  /* ══════════ BULLET LIST ══════════ */
+  .bullet-list {
+    list-style: none;
+    margin: 2mm 0;
+  }
+  .bullet-list li {
+    font-size: 9.5pt;
+    color: var(--white-dim);
+    padding: 1.2mm 0 1.2mm 5.5mm;
+    position: relative;
+    line-height: 1.65;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .bullet-list li::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 50%;
+    transform: translateY(-50%);
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: var(--cyan);
+  }
+  .bullet-list li strong { color: var(--cyan-light); }
+
+  /* ══════════ HIGHLIGHT BOX ══════════ */
+  .highlight-box {
+    background: linear-gradient(135deg, rgba(78,205,196,0.1), rgba(99,179,237,0.06));
+    border-left: 3px solid var(--cyan);
+    padding: 3mm 4.5mm;
+    margin: 3mm 0;
+    border-radius: 0 2px 2px 0;
+    font-size: 9.5pt;
+    color: var(--white);
+    line-height: 1.7;
+  }
+
+  .poc-badge {
+    display: inline-block;
+    background: rgba(246,201,14,0.15);
+    border: 1px solid rgba(246,201,14,0.5);
+    color: var(--accent2);
+    font-size: 7.5pt;
+    padding: 1mm 3mm;
+    border-radius: 2px;
+    letter-spacing: 1px;
+    margin-bottom: 2.5mm;
+    font-weight: 500;
+  }
+
+  /* ══════════ LOGO BLOCK ══════════ */
+  .logo-tou {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8mm;
+    margin: 2mm 0 1mm;
+    padding: 4.5mm;
+    border: 1px solid rgba(78,205,196,0.2);
+    background: rgba(78,205,196,0.04);
+    border-radius: 2px;
+  }
+  .logo-main {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22pt;
+    letter-spacing: 5px;
+    color: var(--cyan);
+    line-height: 1;
+  }
+  .logo-kanji {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 11pt;
+    color: var(--white-dim);
+    letter-spacing: 2px;
+  }
+  .logo-sub {
+    font-size: 8pt;
+    color: rgba(78,205,196,0.6);
+    letter-spacing: 2px;
+    margin-top: 1mm;
+  }
+
+  /* ══════════ REFERENCES ══════════ */
+  .references {
+    margin-top: 5mm;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 3.5mm;
+  }
+  .ref-title {
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    margin-bottom: 2mm;
+    text-transform: uppercase;
+  }
+  .ref-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8mm 8mm;
+  }
+  .ref-item {
+    font-size: 7pt;
+    color: rgba(240,244,248,0.5);
+    line-height: 1.55;
+    padding: 1mm 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .ref-item sup {
+    color: var(--cyan);
+    font-size: 6pt;
+    margin-right: 1mm;
+  }
+
+  svg text { font-family: 'Noto Sans JP', sans-serif; }
+
+  /* ══════════ FOOTER ══════════ */
+  .footer {
+    margin-top: 4mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding-top: 3mm;
+  }
+  .footer-left, .footer-right {
+    font-size: 7.5pt;
+    color: rgba(240,244,248,0.32);
+    line-height: 1.5;
+  }
+  .footer-right { text-align: right; }
+
+  @media print {
+    html, body { background: var(--navy); }
+    .poster { margin: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="poster">
+
+  <!-- ══ HEADER ══ -->
+  <div class="header">
+    <div class="header-label">POSTER SESSION  ·  TOKYO ONLINE UNIVERSITY  ·  情報マネジメント学部</div>
+    <h1 class="main-title">
+      「親が疲れない子育ては、<em>設計</em>できるか」<br>
+      <span style="font-size:19pt; font-weight:400; color:var(--white-dim);">― 会話型AIによる子育て負担分散の試み ―</span>
+    </h1>
+    <div class="sub-title">T.O.U.Connect / next child project — 責任共有社会</div>
+    <div class="author-block">
+      発表者：<span>川上武蔵</span>　|　情報マネジメント学部 6期 在学生　|　東京通信大学
+    </div>
+    <div class="header-divider"></div>
+  </div>
+
+  <!-- ══ TOP STATS ROW ══ -->
+  <div class="stats-row">
+    <div class="stat-box">
+      <span class="stat-value">1.20</span>
+      <div class="stat-label">2023年 合計特殊出生率<br>（過去最低水準）</div>
+      <div class="stat-ref">*1</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-value gold">82%</span>
+      <div class="stat-label">子育て中の母親が<br>「疲労・ストレスを感じる」と回答</div>
+      <div class="stat-ref">*2</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-value blue">67%</span>
+      <div class="stat-label">「子育ての相談相手がいない」<br>と感じた経験あり</div>
+      <div class="stat-ref">*3</div>
+    </div>
+    <div class="stat-box">
+      <span class="stat-value red">42%</span>
+      <div class="stat-label">少子化の原因に<br>「育てる自信がない」を挙げる割合</div>
+      <div class="stat-ref">*4</div>
+    </div>
+  </div>
+
+  <!-- ══ MAIN CONTENT GRID ══ -->
+  <div class="content-grid">
+
+    <!-- §01 少子化の本質 (full width) -->
+    <div class="section-card full-width">
+      <div class="section-num">SECTION 01</div>
+      <div class="section-title">少子化の本質はどこにあるのか？</div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 6mm;">
+
+        <div>
+          <div class="section-body">
+            <p>少子化の要因は<strong>経済的理由</strong>や<strong>保育環境不足</strong>と説明されることが多い。しかし、もう一つの可能性として「<em>親への役割集中</em>」という構造は考えられないだろうか。</p>
+            <p>子どもを持つ親に負担が一極集中する現在の構造は、次子へのためらいを生む可能性がある。本研究は、この構造仮説に着目する。</p>
+          </div>
+          <div class="flow-chain" style="flex-direction:column; align-items:flex-start; gap:2mm; margin-top:4mm;">
+            <div class="flow-node">子育て責任の集中（親への一極集中）</div>
+            <div class="flow-arrow" style="padding-left:16mm;">↓</div>
+            <div class="flow-node">時間的・身体的負担の増大</div>
+            <div class="flow-arrow" style="padding-left:16mm;">↓</div>
+            <div class="flow-node">慢性的な心理的疲労・孤立感</div>
+            <div class="flow-arrow" style="padding-left:16mm;">↓</div>
+            <div class="flow-node" style="border-color:rgba(248,113,113,0.5); color:#fca5a5; background:rgba(248,113,113,0.09);">次子へのためらい・出産回避</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="chart-container">
+            <div class="chart-title">図1．少子化の理由（複数回答・20〜40代親 対象）<sup style="color:var(--cyan);font-size:6.5pt;">*4</sup></div>
+            <svg width="100%" viewBox="0 0 300 175" xmlns="http://www.w3.org/2000/svg">
+              <!-- 経済的理由 -->
+              <rect x="10" y="10"  width="190" height="22" rx="2" fill="#4ecdc4" opacity="0.82"/>
+              <text x="205" y="26" fill="#f0f4f8" font-size="11">76%</text>
+              <text x="10"  y="46" fill="#a0aec0" font-size="9">経済的理由</text>
+              <!-- 仕事と両立 -->
+              <rect x="10" y="54"  width="163" height="22" rx="2" fill="#4ecdc4" opacity="0.65"/>
+              <text x="178" y="70" fill="#f0f4f8" font-size="11">65%</text>
+              <text x="10"  y="90" fill="#a0aec0" font-size="9">仕事との両立が困難</text>
+              <!-- 育てる自信 -->
+              <rect x="10" y="98"  width="105" height="22" rx="2" fill="#f6c90e" opacity="0.82"/>
+              <text x="120" y="114" fill="#f0f4f8" font-size="11">42%</text>
+              <text x="10"  y="134" fill="#a0aec0" font-size="9">育てる自信がない（精神的負担）</text>
+              <!-- 孤立 -->
+              <rect x="10" y="142" width="90" height="22" rx="2" fill="#63b3ed" opacity="0.72"/>
+              <text x="105" y="158" fill="#f0f4f8" font-size="11">36%</text>
+              <text x="10"  y="173" fill="#a0aec0" font-size="9">孤立・相談できる環境がない</text>
+            </svg>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- §02 親の負担 -->
+    <div class="section-card col-left">
+      <div class="section-num">SECTION 02</div>
+      <div class="section-title">親の負担は何で構成されているのか？</div>
+      <div class="section-body">
+        <p>子育ての負担は身体的ケアのみではない。<strong>「感情労働」</strong>と呼ばれる領域が大きな割合を占める。</p>
+      </div>
+
+      <div class="chart-container" style="margin:3mm 0;">
+        <div class="chart-title">図2．育児時間の構成（母親・平日平均）<sup style="color:var(--cyan);font-size:6.5pt;">*5</sup></div>
+        <svg width="100%" viewBox="0 0 280 145" xmlns="http://www.w3.org/2000/svg">
+          <text x="10" y="18"  fill="#7eddd7" font-size="9">身体的ケア（食事・入浴・睡眠）</text>
+          <rect x="10" y="23"  width="120" height="17" rx="2" fill="#4ecdc4" opacity="0.9"/>
+          <text x="135" y="35" fill="#f0f4f8" font-size="10">48%</text>
+
+          <text x="10" y="60"  fill="#f6c90e" font-size="9">感情労働（話を聞く・受け止める）</text>
+          <rect x="10" y="65"  width="85"  height="17" rx="2" fill="#f6c90e" opacity="0.82"/>
+          <text x="100" y="77" fill="#f0f4f8" font-size="10">34%</text>
+
+          <text x="10" y="102" fill="#63b3ed" font-size="9">学習支援・送迎・その他</text>
+          <rect x="10" y="107" width="45"  height="17" rx="2" fill="#63b3ed" opacity="0.72"/>
+          <text x="60"  y="119" fill="#f0f4f8" font-size="10">18%</text>
+
+          <text x="10" y="140" fill="#718096" font-size="7.5">※感情労働：子の話を聞く・感情受容・不安対応・常時心理的責任</text>
+        </svg>
+      </div>
+
+      <ul class="bullet-list">
+        <li><strong>子どもの話を聞く</strong>・感情を受け止める</li>
+        <li>不安や恐れへの<strong>即時対応</strong></li>
+        <li>常時付き添う<strong>心理的責任感</strong></li>
+      </ul>
+      <div class="highlight-box" style="margin-top:4mm;">
+        この感情労働は常に<strong>親が</strong>担う必要があるのだろうか？
+      </div>
+    </div>
+
+    <!-- §03 感情労働の分散 -->
+    <div class="section-card col-right accent-blue">
+      <div class="section-num blue">SECTION 03</div>
+      <div class="section-title">感情労働は分散できるか？</div>
+      <div class="section-body">
+        <p>会話型AIを用いることで、感情労働の一部を<em>環境側</em>に配置できる可能性がある。</p>
+      </div>
+
+      <div class="chart-container" style="margin:3mm 0;">
+        <div class="chart-title">図3．感情労働の分散モデル（設計仮説）</div>
+        <svg width="100%" viewBox="0 0 300 175" xmlns="http://www.w3.org/2000/svg">
+          <!-- 現状 -->
+          <rect x="10" y="15" width="118" height="60" rx="3" fill="rgba(248,113,113,0.1)" stroke="rgba(248,113,113,0.4)" stroke-width="1"/>
+          <text x="69" y="33" fill="#fca5a5" font-size="9" text-anchor="middle">現状モデル</text>
+          <rect x="22" y="40" width="94" height="23" rx="2" fill="rgba(248,113,113,0.3)"/>
+          <text x="69" y="56" fill="#fff" font-size="9" text-anchor="middle">親：100%担当</text>
+          <text x="69" y="86" fill="#718096" font-size="8" text-anchor="middle">感情労働の全集中</text>
+
+          <!-- 矢印 -->
+          <text x="143" y="56" fill="#4ecdc4" font-size="18" text-anchor="middle">→</text>
+
+          <!-- 提案 -->
+          <rect x="162" y="15" width="128" height="60" rx="3" fill="rgba(78,205,196,0.08)" stroke="rgba(78,205,196,0.4)" stroke-width="1"/>
+          <text x="226" y="33" fill="#7eddd7" font-size="9" text-anchor="middle">提案モデル</text>
+          <rect x="170" y="40" width="53" height="23" rx="2" fill="rgba(78,205,196,0.28)"/>
+          <text x="196" y="56" fill="#fff" font-size="8" text-anchor="middle">親：コア</text>
+          <rect x="227" y="40" width="55" height="23" rx="2" fill="rgba(99,179,237,0.28)"/>
+          <text x="254" y="56" fill="#fff" font-size="8" text-anchor="middle">AI：補助</text>
+          <text x="226" y="86" fill="#718096" font-size="8" text-anchor="middle">感情労働の環境分散</text>
+
+          <!-- 機能 -->
+          <text x="150" y="108" fill="#7eddd7" font-size="8.5" text-anchor="middle">会話型AIの機能</text>
+          <rect x="10"  y="116" width="87" height="18" rx="2" fill="rgba(78,205,196,0.1)" stroke="rgba(78,205,196,0.2)" stroke-width="0.6"/>
+          <text x="53"  y="128" fill="#a0aec0" font-size="8" text-anchor="middle">発話の受容・傾聴</text>
+          <rect x="106" y="116" width="87" height="18" rx="2" fill="rgba(78,205,196,0.1)" stroke="rgba(78,205,196,0.2)" stroke-width="0.6"/>
+          <text x="149" y="128" fill="#a0aec0" font-size="8" text-anchor="middle">共感的応答</text>
+          <rect x="202" y="116" width="88" height="18" rx="2" fill="rgba(78,205,196,0.1)" stroke="rgba(78,205,196,0.2)" stroke-width="0.6"/>
+          <text x="246" y="128" fill="#a0aec0" font-size="8" text-anchor="middle">継続的対話維持</text>
+
+          <text x="150" y="165" fill="#718096" font-size="7" text-anchor="middle">※効果の実証は未実施。本展示は設計仮説の提示段階。</text>
+        </svg>
+      </div>
+
+      <div class="highlight-box">
+        本展示は、<strong>感情労働の一部を環境へ分散する設計仮説</strong>を提示する。<br>
+        親が常時担わなくても、子どもが安心できる環境設計の可能性を探る。
+      </div>
+    </div>
+
+    <!-- §04 デモ展示 (full width) -->
+    <div class="section-card full-width accent-gold">
+      <div class="section-num gold">SECTION 04  ·  実機展示</div>
+      <div class="section-title">親が常時付き添わなくても、子どもは安心できるか？ ― 実機デモンストレーション</div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6mm;">
+
+        <div>
+          <div class="poc-badge">▶ CONCEPT PROOF  /  概念実証（PoC）段階</div>
+          <div class="section-body">
+            <p>本展示では<strong>音声対話型AI</strong>による実機デモを展示する。子どもが話しかけることで会話が継続され、感情受容型の応答が返される設計を体験できる。</p>
+            <p style="margin-top:2.5mm; color:rgba(240,244,248,0.5); font-size:9pt;">本展示は概念実証（PoC）段階であり、<strong style="color:#f6c90e;">効果の実証は未実施</strong>である。展示目的は仮説の可視化にある。</p>
+          </div>
+          <ul class="bullet-list" style="margin-top:3mm;">
+            <li><strong>子どもとの継続的対話</strong>：呼びかけへの応答・会話の持続</li>
+            <li><strong>感情受容型応答</strong>：共感・傾聴のインタラクション設計</li>
+            <li><strong>安心状態の可視化</strong>：対話ログ・反応指標のモニタリング構想</li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="chart-container">
+            <div class="chart-title">図4．感情受容AIの想定インタラクションフロー（設計案）</div>
+            <svg width="100%" viewBox="0 0 280 200" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                  <path d="M0,0 L0,6 L6,3 z" fill="#4ecdc4" opacity="0.75"/>
+                </marker>
+              </defs>
+              <!-- 子どもの発話 -->
+              <ellipse cx="55" cy="35"  rx="45" ry="22" fill="rgba(78,205,196,0.14)" stroke="rgba(78,205,196,0.4)" stroke-width="1"/>
+              <text x="55" y="39" fill="#7eddd7" font-size="9" text-anchor="middle">子どもの発話</text>
+              <!-- → AI -->
+              <line x1="100" y1="35" x2="125" y2="35" stroke="#4ecdc4" stroke-width="1.2" marker-end="url(#arr)"/>
+              <!-- AI感情受容 -->
+              <rect x="130" y="18" width="80" height="34" rx="3" fill="rgba(99,179,237,0.14)" stroke="rgba(99,179,237,0.4)" stroke-width="1"/>
+              <text x="170" y="39" fill="#63b3ed" font-size="9" text-anchor="middle">AI 感情受容</text>
+              <!-- ↓ -->
+              <line x1="170" y1="52" x2="170" y2="75" stroke="#4ecdc4" stroke-width="1.2" marker-end="url(#arr)"/>
+              <!-- 共感的応答 -->
+              <ellipse cx="170" cy="90"  rx="57" ry="22" fill="rgba(246,201,14,0.1)" stroke="rgba(246,201,14,0.3)" stroke-width="1"/>
+              <text x="170" y="94" fill="#f6c90e" font-size="9" text-anchor="middle">共感的応答の生成</text>
+              <!-- ↓ -->
+              <line x1="170" y1="112" x2="170" y2="135" stroke="#4ecdc4" stroke-width="1.2" marker-end="url(#arr)"/>
+              <!-- 対話継続 -->
+              <rect x="115" y="138" width="110" height="30" rx="3" fill="rgba(78,205,196,0.08)" stroke="rgba(78,205,196,0.22)" stroke-width="1"/>
+              <text x="170" y="150" fill="#a0aec0" font-size="8.5" text-anchor="middle">対話継続・安心感形成</text>
+              <text x="170" y="162" fill="#718096" font-size="7.5" text-anchor="middle">（仮説段階）</text>
+              <!-- 親 -->
+              <ellipse cx="55" cy="168" rx="45" ry="22" fill="rgba(248,113,113,0.08)" stroke="rgba(248,113,113,0.2)" stroke-width="1"/>
+              <text x="55" y="164" fill="#fca5a5" font-size="8.5" text-anchor="middle">親：他のことに</text>
+              <text x="55" y="176" fill="#fca5a5" font-size="8.5" text-anchor="middle">時間を使える</text>
+              <line x1="115" y1="158" x2="100" y2="162" stroke="#718096" stroke-width="0.8" stroke-dasharray="3,2"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- §05 社会設計 -->
+    <div class="section-card col-left">
+      <div class="section-num">SECTION 05</div>
+      <div class="section-title">もし分散が可能なら、社会設計は変わるか？</div>
+      <div class="section-body">
+        <p>子育てを<strong>「家庭の問題」</strong>から<em>「環境設計の問題」</em>へと再定義できる可能性を探る。</p>
+      </div>
+
+      <div class="chart-container" style="margin:3mm 0;">
+        <div class="chart-title">図5．子育て責任の再配分イメージ（設計仮説）</div>
+        <svg width="100%" viewBox="0 0 280 130" xmlns="http://www.w3.org/2000/svg">
+          <!-- 現状 -->
+          <text x="70" y="16"  fill="#fca5a5" font-size="9" text-anchor="middle">現状</text>
+          <rect x="10" y="23"  width="118" height="24" rx="2" fill="rgba(248,113,113,0.55)"/>
+          <text x="69" y="39"  fill="#fff" font-size="9" text-anchor="middle">親 ████████████ 100%</text>
+
+          <!-- 提案後 -->
+          <text x="70" y="68"  fill="#7eddd7" font-size="9" text-anchor="middle">提案後（仮説）</text>
+          <rect x="10" y="75"  width="65" height="24" rx="2" fill="rgba(78,205,196,0.62)"/>
+          <text x="42" y="91"  fill="#fff" font-size="8.5" text-anchor="middle">親 核心</text>
+          <rect x="78" y="75"  width="40" height="24" rx="2" fill="rgba(99,179,237,0.55)"/>
+          <text x="98" y="91"  fill="#fff" font-size="8.5" text-anchor="middle">AI補助</text>
+          <rect x="121" y="75" width="13" height="24" rx="2" fill="rgba(246,201,14,0.45)"/>
+          <text x="127" y="91" fill="#fff" font-size="7" text-anchor="middle">地域</text>
+
+          <text x="10" y="120" fill="#718096" font-size="7">※比率は仮説的概念図。実証データに基づくものではない。</text>
+        </svg>
+      </div>
+
+      <ul class="bullet-list">
+        <li>子育て責任は<strong>再配分</strong>できるか</li>
+        <li>家庭内業務という<strong>前提の再設計</strong>可能性</li>
+        <li>環境（AI・地域・社会）はどこまで<strong>参加</strong>できるか</li>
+      </ul>
+    </div>
+
+    <!-- §06 検証計画 -->
+    <div class="section-card col-right">
+      <div class="section-num">SECTION 06</div>
+      <div class="section-title">今後の検証計画</div>
+      <div class="section-body">
+        <p>本研究は現在<strong>実証を前提とした設計仮説提示段階</strong>である。今後、以下の指標で検証を行う予定である。</p>
+      </div>
+
+      <div class="chart-container" style="margin:3mm 0;">
+        <div class="chart-title">図6．研究ロードマップ（予定）</div>
+        <svg width="100%" viewBox="0 0 280 145" xmlns="http://www.w3.org/2000/svg">
+          <!-- タイムライン -->
+          <line x1="30" y1="32" x2="248" y2="32" stroke="rgba(78,205,196,0.3)" stroke-width="1.5"/>
+          <!-- フェーズ1（現在） -->
+          <circle cx="52"  cy="32" r="7" fill="#4ecdc4"/>
+          <text x="52"  y="21" fill="#7eddd7" font-size="8" text-anchor="middle">現在</text>
+          <text x="52"  y="52" fill="#a0aec0" font-size="7.5" text-anchor="middle">仮説構築</text>
+          <text x="52"  y="62" fill="#a0aec0" font-size="7.5" text-anchor="middle">PoC展示</text>
+          <!-- フェーズ2 -->
+          <circle cx="118" cy="32" r="7" fill="rgba(78,205,196,0.4)" stroke="#4ecdc4" stroke-width="1"/>
+          <text x="118" y="21" fill="#718096" font-size="8" text-anchor="middle">フェーズ2</text>
+          <text x="118" y="52" fill="#718096" font-size="7.5" text-anchor="middle">倫理審査</text>
+          <text x="118" y="62" fill="#718096" font-size="7.5" text-anchor="middle">プロト評価</text>
+          <!-- フェーズ3 -->
+          <circle cx="184" cy="32" r="7" fill="rgba(78,205,196,0.18)" stroke="#4ecdc4" stroke-width="0.7" stroke-dasharray="2,1"/>
+          <text x="184" y="21" fill="#718096" font-size="8" text-anchor="middle">フェーズ3</text>
+          <text x="184" y="52" fill="#718096" font-size="7.5" text-anchor="middle">小規模実証</text>
+          <text x="184" y="62" fill="#718096" font-size="7.5" text-anchor="middle">指標測定</text>
+          <!-- フェーズ4 -->
+          <circle cx="248" cy="32" r="7" fill="rgba(78,205,196,0.08)" stroke="#4ecdc4" stroke-width="0.5" stroke-dasharray="2,1"/>
+          <text x="248" y="21" fill="#718096" font-size="8" text-anchor="middle">フェーズ4</text>
+          <text x="248" y="52" fill="#718096" font-size="7.5" text-anchor="middle">論文化</text>
+          <text x="248" y="62" fill="#718096" font-size="7.5" text-anchor="middle">社会提案</text>
+          <!-- 検証指標 -->
+          <text x="10"  y="86"  fill="#7eddd7" font-size="8">検証指標（予定）：</text>
+          <rect x="10"  y="92"  width="62" height="18" rx="2" fill="rgba(78,205,196,0.08)" stroke="rgba(78,205,196,0.15)" stroke-width="0.6"/>
+          <text x="41"  y="104" fill="#a0aec0" font-size="7.5" text-anchor="middle">親の主観的負担変化</text>
+          <rect x="76"  y="92"  width="58" height="18" rx="2" fill="rgba(78,205,196,0.08)" stroke="rgba(78,205,196,0.15)" stroke-width="0.6"/>
+          <text x="105" y="104" fill="#a0aec0" font-size="7.5" text-anchor="middle">子の安心感評価</text>
+          <rect x="138" y="92"  width="62" height="18" rx="2" fill="rgba(78,205,196,0.08)" stroke="rgba(78,205,196,0.15)" stroke-width="0.6"/>
+          <text x="169" y="104" fill="#a0aec0" font-size="7.5" text-anchor="middle">会話持続時間の測定</text>
+          <rect x="204" y="92"  width="66" height="18" rx="2" fill="rgba(246,201,14,0.06)" stroke="rgba(246,201,14,0.2)" stroke-width="0.6"/>
+          <text x="237" y="104" fill="#d4a017" font-size="7.5" text-anchor="middle">倫理審査申請の実施</text>
+
+          <text x="10" y="136" fill="#718096" font-size="7">本研究は現時点で実証段階にない。すべての効果指標は今後の検証課題である。</text>
+        </svg>
+      </div>
+
+      <div class="highlight-box" style="border-left-color:var(--accent2); background:linear-gradient(135deg,rgba(246,201,14,0.07),rgba(99,179,237,0.04));">
+        本研究の問いは「<strong>設計できるか</strong>」である。<br>
+        まず仮説を可視化し、倫理的配慮のもとで実証へと進む段階的アプローチをとる。
+      </div>
+    </div>
+
+    <!-- ロゴブロック -->
+    <div class="full-width" style="margin-top:1mm;">
+      <div class="logo-tou">
+        <div style="text-align:center;">
+          <div class="logo-kanji">責任共有社会</div>
+          <div class="logo-main">T.O.U.Connect</div>
+          <div class="logo-sub">TRUST · OUTSOURCE · UPLIFT</div>
+        </div>
+        <div style="width:1px; height:46px; background:rgba(78,205,196,0.2);"></div>
+        <div style="text-align:center;">
+          <div style="font-size:10pt; color:var(--white-dim); font-weight:500;">★ next child project ★</div>
+          <div style="font-size:8.5pt; color:rgba(240,244,248,0.42); margin-top:1mm;">Trust – Outsource – Uplift Connect</div>
+          <div style="font-size:8.5pt; color:rgba(240,244,248,0.42);">少子化対策 × 環境設計 × 会話型AI</div>
+        </div>
+        <div style="width:1px; height:46px; background:rgba(78,205,196,0.2);"></div>
+        <div style="text-align:center;">
+          <div style="font-size:9.5pt; color:var(--white-dim);">東京通信大学</div>
+          <div style="font-size:8.5pt; color:rgba(240,244,248,0.5);">情報マネジメント学部 6期</div>
+          <div style="font-size:10.5pt; color:var(--cyan-light); font-weight:500;">川上武蔵</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content-grid -->
+
+  <!-- ══ REFERENCES ══ -->
+  <div class="references">
+    <div class="ref-title">参考資料 · References</div>
+    <div class="ref-list">
+      <div class="ref-item"><sup>*1</sup> 厚生労働省「令和5年（2023）人口動態統計月報年計（概数）」2024年6月発表．合計特殊出生率 1.20（過去最低）</div>
+      <div class="ref-item"><sup>*2</sup> 内閣府「少子化社会対策に関する意識調査」2023年. 子育て中の親の育児疲労・ストレス実感に関する設問（母親対象）</div>
+      <div class="ref-item"><sup>*3</sup> こども家庭庁「子育て家庭の孤立・孤独に関する実態調査」2023年. 育児相談相手に関する設問</div>
+      <div class="ref-item"><sup>*4</sup> 内閣府「少子化社会対策に関する意識調査」2022年. 少子化の原因・理由（複数回答）設問. 20〜40代有子・未有子混合</div>
+      <div class="ref-item"><sup>*5</sup> NHK放送文化研究所「2020年国民生活時間調査」育児時間の内訳推計より概算（感情労働比率は研究者による二次分析値）</div>
+      <div class="ref-item"><sup>※</sup> 図3・図5・図6は本研究者による設計仮説の概念図であり、実証データに基づくものではない。効果の検証は今後の課題である。</div>
+    </div>
+  </div>
+
+  <!-- ══ FOOTER ══ -->
+  <div class="footer">
+    <div class="footer-left">
+      @ディスカバリー · discovery-tou.github.io<br>
+      東京通信大学 ポスターセッション
+    </div>
+    <div class="footer-right">
+      本研究はPoC段階であり、効果の実証は未実施です。<br>
+      すべての数値・グラフには出典を明記しています。
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
